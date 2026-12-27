@@ -1,0 +1,28 @@
+# Environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local data: databases, logs, reports, personal chat memory
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite*
+logs/
+reports/
+exports/
+demo_data/
+backups/
+memory.json
+source_review.txt
+chroma_db/
+
+# Secrets and editor state
+.env
+.env.*
+*.pem
+*.key
+.vscode/
+.idea/
