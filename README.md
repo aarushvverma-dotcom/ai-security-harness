@@ -41,7 +41,7 @@ flowchart LR
   A[Analyst] <--> U
 ```
 
-Python 3.13, SQLite, Flask with Waitress, NumPy, Ollama (`qwen3:8b`, `nomic-embed-text`). Details: [architecture](docs/architecture.md), [detection rules](docs/detection-rules.md), [AI harness](docs/ai-harness.md), [incident lifecycle](docs/incident-lifecycle.md), [threat model](docs/threat-model.md), [testing and benchmarks](docs/testing.md), [troubleshooting](docs/troubleshooting.md).
+Python 3.13, SQLite, Flask with Waitress, NumPy, Ollama (`qwen3:8b`, `nomic-embed-text`). Details: [architecture](docs/architecture.md), [detection rules](docs/detection-rules.md), [AI harness](docs/ai-harness.md), [incident lifecycle](docs/incident-lifecycle.md), [threat model](docs/threat-model.md), [testing and benchmarks](docs/testing.md), [troubleshooting](docs/troubleshooting.md). Project state: [status](docs/status.md).
 
 ## Install (Windows PowerShell)
 
@@ -64,7 +64,7 @@ After this, no internet access is needed. Everything except AI interpretation al
 
 Open http://127.0.0.1:8766, choose a scenario and press **Generate events**. Demo data lives in `demo_data/`, apart from the live profile.
 
-1. Generate *Four failures, then a successful login*. A high-severity incident appears within seconds.
+1. Generate *Four failures, then a successful login*. A high-severity incident appears within seconds. Outside 07:00 to 20:00 Dubai time, the login also raises a separate low-severity off-hours incident.
 2. Open it. The verified evidence is there immediately; the AI section fills in when the model finishes.
 3. Follow a citation such as `E003` back to the timeline.
 4. Mark it as a false positive with a reason, then see the entry in the audit log.
@@ -77,7 +77,8 @@ Prefix each with `.\.venv\Scripts\python.exe -m soc_harness`, and add `--profile
 | Command | Purpose |
 |---|---|
 | `run` | Monitor, AI worker and dashboard (live: http://127.0.0.1:8765) |
-| `monitor`, `worker`, `dashboard` | The parts separately |
+| `monitor` | Monitor and AI worker, no dashboard |
+| `worker`, `dashboard` | Either part alone |
 | `simulate <scenario>` | Append synthetic events to the profile's log |
 | `incidents`, `show <id>`, `export <id>` | List, print or export incidents |
 | `retry <id>` or `retry --failed --wait` | Investigate again; earlier reports are kept |
