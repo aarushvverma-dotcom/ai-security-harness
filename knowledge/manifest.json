@@ -1,0 +1,10 @@
+{
+  "account_compromise_investigation.md": "0c2987a21848d0932c5c61ab01fc9b0421fcad336894a8b823e917a9dc5045dc",
+  "distributed_attempts.md": "1e1d499fc5e43eb8d3d38ee17aa13219340788af8e3c1b7913bba54c759d7a6f",
+  "failed_logins.md": "f50c840e06bc7c0fab6691ca7a1d83848b5bc32052b299bc42bfc1b1a735a7c6",
+  "incident_response.md": "84e471774f8eee1946ba1add1fdb30b7838887d2898447653ec063413bf82433",
+  "logging_and_detection_limits.md": "7273318ae1467f734b6789ac8f17fe7f2547d77ddb7abf44d9c1da7968211a60",
+  "mfa_and_lockout.md": "53f4de0f982c96a38cfb276d5b61c66ef1729c4e1f47bd52bdbbc9271031efdf",
+  "off_hours_logins.md": "680b61ac5f076ac5f831450150196d3d9dab637732b878cac998c119f1ce4e4d",
+  "password_spraying.md": "9614cbaf08b3012db69ce1e40861fea4da3c683f22d5ba8e8c7e8e832560221b"
+}
