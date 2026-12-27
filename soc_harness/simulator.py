@@ -55,6 +55,10 @@ def generate(name: str, config: DetectionConfig, now: datetime | None = None,
         rows = [(local.astimezone(timezone.utc) + timedelta(seconds=rng.randrange(60)),
                  user, ips[0], SUCCESS)]
     elif name == "benign_activity":
+        # Placed in business hours, so that it stays benign whenever it is generated.
+        zone = ZoneInfo(config.business_timezone)
+        noon = datetime.combine(now.astimezone(zone).date(), time(12, 0), zone)
+        now = (noon if noon <= now else noon - timedelta(days=1)).astimezone(timezone.utc)
         rows = series([(user, ips[0], FAILED), (user, ips[0], SUCCESS),
                        (f"demo_alice_{tag}", ips[1], SUCCESS)])
     elif name == "false_positive":
