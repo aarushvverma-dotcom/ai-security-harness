@@ -1,0 +1,37 @@
+# Single authoritative configuration. Every component reads these values
+# through soc_harness.config; no threshold is defined anywhere else.
+
+[detection]
+window_minutes = 5
+brute_force_failures = 5
+spray_accounts = 3
+distributed_failures = 5
+distributed_ips = 3
+success_after_failures = 3
+business_timezone = "Asia/Dubai"
+business_start = "07:00"        # inclusive
+business_end = "20:00"          # exclusive
+# Timestamps without a UTC offset are ambiguous. They are interpreted in this
+# zone and flagged "offset assumed" wherever they are displayed.
+naive_timestamp_timezone = "UTC"
+# Accounts you explicitly know to be privileged. Never inferred from names.
+privileged_accounts = []
+max_tracked_events = 10000
+
+[correlation]
+window_minutes = 30
+
+[ai]
+base_url = "http://127.0.0.1:11434"   # loopback only; enforced in code
+model = "qwen3:8b"
+embedding_model = "nomic-embed-text"
+context_tokens = 4096
+output_tokens = 900
+request_timeout_seconds = 180
+max_auto_attempts = 3
+backoff_seconds = [10, 60, 300]
+shutdown_grace_seconds = 45
+
+[dashboard]
+host = "127.0.0.1"               # loopback only; enforced in code
+port = 8765
