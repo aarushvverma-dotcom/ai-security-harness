@@ -91,6 +91,13 @@ class MonitorTests(TempCase):
         self.write(self.attack())
         self.assertEqual(len(monitor.poll()), 1)
 
+    def test_episode_reports_accounts_added_after_the_trigger(self):
+        monitor = self.monitor(from_start=True)
+        self.write([record(i, user=f"u{i}") for i in range(6)] + [record(3, user="x", ip="192.0.2.99")])
+        got = self.db.get(monitor.poll()[0])
+        self.assertEqual(got["facts"]["accounts"], ["u0", "u1", "u2"])
+        self.assertEqual(got["episode"]["accounts"], [f"u{i}" for i in range(6)])
+
     def test_scenarios(self):
         expected = {"brute_force": 1, "password_spraying": 1, "distributed_brute_force": 1,
                     "success_after_failures": 1, "off_hours_login": 1, "benign_activity": 0,

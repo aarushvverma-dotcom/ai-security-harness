@@ -1,0 +1,2 @@
+{% macro severity(value) %}<span class="sev sev-{{ value }}"><svg viewBox="0 0 12 12" aria-hidden="true">{% if value in ('critical', 'high') %}<path d="M6 1 11.5 11H.5z"/>{% elif value == 'medium' %}<path d="M6 .5 11.5 6 6 11.5.5 6z"/>{% elif value == 'low' %}<circle cx="6" cy="6" r="4.5"/>{% else %}<circle cx="6" cy="6" r="4" class="hollow"/>{% endif %}</svg>{{ value|capitalize }}</span>{% endmacro %}
+{% macro ai_state(value) %}<span class="state state-{{ value }}">{{ value|capitalize }}</span>{% endmacro %}

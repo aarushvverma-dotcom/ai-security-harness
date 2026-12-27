@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "macros.html" import severity, ai_state %}
+{% block title %}Incidents{% endblock %}
+{% macro choose(name, label, options) %}<label>{{ label }}<select name="{{ name }}"><option value="">Any</option>{% for value, text in options %}<option value="{{ value }}"{% if q[name] == value %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro head(name, label) %}<th{% if sort == name %} aria-sort="{{ 'descending' if descending else 'ascending' }}"{% endif %}><a href="{{ sort_link(name) }}">{{ label }}{% if sort == name %} <span aria-hidden="true">{{ '↓' if descending else '↑' }}</span>{% endif %}</a></th>{% endmacro %}
+{% block content %}
+<h1>Incidents</h1>
+<form class="filters" method="get" role="search">
+  <label class="wide">Account, IP or ID<input type="search" name="text" value="{{ q.text }}" maxlength="100"></label>
+  <label>Severity<select name="severity"><option value="">Any</option>{% for v in severities|reverse %}<option{% if q.severity == v %} selected{% endif %} value="{{ v }}">{{ v|capitalize }}</option>{% endfor %}</select></label>
+  {{ choose('status', 'Status', status_labels.items()) }}
+  {{ choose('alert_type', 'Detection', type_labels.items()) }}
+  <label>AI investigation<select name="investigation"><option value="">Any</option>{% for v in investigation_statuses %}<option{% if q.investigation == v %} selected{% endif %} value="{{ v }}">{{ v|capitalize }}</option>{% endfor %}</select></label>
+  <label>From<input type="date" name="since" value="{{ q.since }}"></label>
+  <label>To<input type="date" name="until" value="{{ q.until }}"></label>
+  <button>Apply</button>{% if filtered %}<a class="clear" href="{{ url_for('incidents') }}">Clear filters</a>{% endif %}
+</form>
+<div data-live="list">
+<p class="count">{{ total }} incident{{ '' if total == 1 else 's' }}</p>
+{% if rows %}
+<div class="scroll"><table>
+  <thead><tr>{{ head('id', 'ID') }}{{ head('severity', 'Severity') }}{{ head('type', 'Detection') }}{{ head('account', 'Account') }}<th>Source</th>{{ head('time', 'First event') }}{{ head('status', 'Status') }}{{ head('investigation', 'AI') }}<th class="num">Related</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td><a href="{{ url_for('incident', number=r.id) }}">{{ r.id }}</a></td><td>{{ severity(r.severity) }}</td>
+    <td><a class="quiet" href="{{ url_for('incident', number=r.id) }}">{{ type_labels.get(r.alert_type, r.alert_type) }}</a></td>
+    <td class="mono clip" title="{{ r.username|visible }}">{{ r.username|visible }}</td><td class="mono clip" title="{{ r.source_ip }}">{{ r.source_ip }}</td>
+    <td class="mono nowrap">{% if r.first_event_at %}{{ r.first_event_at|when }}{% else %}<span class="muted">Not verifiable</span>{% endif %}</td>
+    <td>{{ status_labels.get(r.status, r.status) }}</td><td>{{ ai_state(r.investigation_status) }}</td><td class="num">{{ r.related_count or '' }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if pages > 1 %}<nav class="pager" aria-label="Pages">{% if page > 1 %}<a href="{{ link(page=page - 1) }}">Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a href="{{ link(page=page + 1) }}">Next</a>{% endif %}</nav>{% endif %}
+{% else %}<p class="empty">{% if filtered %}No incidents match these filters.{% else %}No incidents recorded yet.{% endif %}</p>{% endif %}
+</div>
+{% endblock %}

@@ -18,7 +18,7 @@ from pathlib import Path
 from . import REPORT_VERSION
 from .assessment import SEVERITIES, assess, relate
 from .config import DetectionConfig
-from .detection import Detection
+from .detection import BRUTE_FORCE, DISTRIBUTED, SPRAYING, Detection
 from .verification import EvidenceError, verify
 
 SCHEMA_VERSION = 4
@@ -494,7 +494,28 @@ class Store:
         except EvidenceError as error:
             incident["facts"], incident["evidence_error"] = None, str(error)
         incident["related"] = self.related(incident)
+        incident["episode"] = self._episode_scope(incident)
         return incident
+
+    def _episode_scope(self, incident: dict) -> dict | None:
+        """Everything ingested in the episode, beyond the frozen trigger evidence."""
+        facts = incident["facts"]
+        if (not facts or incident["alert_type"] not in (BRUTE_FORCE, SPRAYING, DISTRIBUTED)
+                or incident["episode_events"] <= facts["event_count"]):
+            return None
+        where, params = ["event = 'login_failed'", "time_utc BETWEEN ? AND ?"], [
+            _iso(datetime.fromisoformat(incident[name])) for name in ("first_event_at", "last_event_at")]
+        for column, key, kinds in (("source_ip", "source_ips", (BRUTE_FORCE, SPRAYING)),
+                                   ("username", "accounts", (BRUTE_FORCE, DISTRIBUTED))):
+            if incident["alert_type"] in kinds:
+                where.append(f"{column} = ?")
+                params.append(facts[key][0])
+        with self.connect() as db:
+            rows = db.execute("SELECT DISTINCT username, source_ip FROM auth_events WHERE "
+                              + " AND ".join(where) + " LIMIT 500", params).fetchall()
+        return {"events": incident["episode_events"],
+                "accounts": sorted({row["username"] for row in rows}),
+                "source_ips": sorted({row["source_ip"] for row in rows})}
 
     @staticmethod
     def _relation_view(row) -> dict:

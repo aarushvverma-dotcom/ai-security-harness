@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import getpass
 import json
 import logging
 import sys
@@ -103,7 +102,7 @@ def cmd_retry(args, settings):
         out("Nothing to retry. Give incident IDs or --failed.")
     for number in sorted(ids):
         try:
-            store.request_investigation(number, getpass.getuser())
+            store.request_investigation(number, "analyst-cli")
             out(f"Incident {number}: queued")
         except (ConflictError, KeyError) as error:
             out(f"Incident {number}: not queued ({error})")

@@ -57,6 +57,10 @@ def render_markdown(incident: dict, facts: dict | None, assessment: dict | None 
                   f"- Successful logins: {facts['successful_login_count']}",
                   f"- Period: {facts['first_event_utc']} to {facts['last_event_utc']}", "",
                   f"**Limitation:** {facts['limitation']}", ""]
+        if episode := incident.get("episode"):
+            lines += [f"**Episode so far:** {episode['events']} failed logins, "
+                      f"{len(episode['accounts'])} account(s), {len(episode['source_ips'])} source IP(s). "
+                      "The timeline below holds the events that triggered detection.", ""]
         if facts["offsets_assumed"]:
             lines += [f"**Timestamp caution:** {facts['offsets_assumed']} of {facts['event_count']} "
                       "records had no UTC offset and were read as "
