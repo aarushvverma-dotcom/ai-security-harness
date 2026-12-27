@@ -11,6 +11,9 @@ success_after_failures = 3
 business_timezone = "Asia/Dubai"
 business_start = "07:00"        # inclusive
 business_end = "20:00"          # exclusive
+# Further off-hours logins by the same account and source within this gap extend
+# the existing incident instead of opening one incident per login.
+off_hours_episode_minutes = 60
 # Timestamps without a UTC offset are ambiguous. They are interpreted in this
 # zone and flagged "offset assumed" wherever they are displayed.
 naive_timestamp_timezone = "UTC"

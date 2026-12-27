@@ -12,7 +12,7 @@ import json
 from bisect import bisect_left, bisect_right, insort
 from collections import OrderedDict, defaultdict, deque
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from .config import DetectionConfig
 from .events import FAILED, SUCCESS, Event
@@ -134,11 +134,9 @@ class DetectionEngine:
                  SPRAYING: ("ip", event.source_ip),
                  DISTRIBUTED: ("user", event.username)}[kind]
         episode_key = (kind, *scope[1:])
-        for episode in self._episodes.get(episode_key, ()):
-            if episode.first - cfg.window <= event.time <= episode.last + cfg.window:
-                episode.first = min(episode.first, event.time)
-                episode.last = max(episode.last, event.time)
-                return EpisodeUpdate(episode.fingerprint, event)
+        extended = self._extend(episode_key, event, cfg.window)
+        if extended:
+            return extended
         for window in self._windows(scope, event):
             users = sorted({item.username for item in window})
             ips = sorted({item.source_ip for item in window})
@@ -194,7 +192,13 @@ class DetectionEngine:
         alert = {"type": OFF_HOURS, "source_ip": event.source_ip, "username": event.username,
                  "timestamp": event.timestamp,
                  "business_timezone": self.config.business_timezone}
-        return self._detection(alert, [event.source_ip, event.username], [event])
+        key = (OFF_HOURS, event.source_ip, event.username)
+        extended = self._extend(key, event, timedelta(minutes=self.config.off_hours_episode_minutes))
+        if extended:
+            return extended
+        detection = self._detection(alert, [event.source_ip, event.username], [event])
+        self._remember(key, _Episode(detection.fingerprint, event.time, event.time))
+        return detection
 
     # -- helpers ---------------------------------------------------------
     def _detection(self, alert: dict, scope, evidence: list[Event]) -> Detection:
@@ -203,6 +207,14 @@ class DetectionEngine:
             alert["time_window_minutes"] = self.config.window_minutes
         alert["trigger_event_id"] = trigger.event_id
         return Detection(fingerprint(alert["type"], scope, trigger), alert, tuple(evidence))
+
+    def _extend(self, key, event: Event, gap: timedelta) -> EpisodeUpdate | None:
+        for episode in self._episodes.get(key, ()):
+            if episode.first - gap <= event.time <= episode.last + gap:
+                episode.first = min(episode.first, event.time)
+                episode.last = max(episode.last, event.time)
+                return EpisodeUpdate(episode.fingerprint, event)
+        return None
 
     def _remember(self, key, episode: _Episode):
         self._episodes.setdefault(key, []).append(episode)

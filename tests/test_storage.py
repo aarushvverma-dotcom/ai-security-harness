@@ -141,6 +141,11 @@ class StoreTests(TempCase):
             t.join()
         self.assertEqual(sorted(claimed), list(range(1, 13)))
 
+    def test_severe_incidents_are_investigated_first(self):
+        for i, severity in enumerate(("low", "high", "medium", "high")):
+            self.db.set_severity(self.add(user=f"u{i}", start=i), severity, "me")
+        self.assertEqual([self.db.claim("w", 60)["id"] for _ in range(4)], [2, 4, 3, 1])
+
     def test_lost_lease_cannot_write(self):
         number = self.add()
         task = self.db.claim("old", 60)

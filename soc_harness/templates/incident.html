@@ -16,6 +16,7 @@
     <div><dt>Account{{ 's' if f.accounts|length > 1 }}</dt><dd class="mono">{% for x in f.accounts %}<span>{{ x|visible }}</span>{% endfor %}</dd></div>
     <div><dt>Source IP{{ 's' if f.source_ips|length > 1 }}</dt><dd class="mono">{% for x in f.source_ips %}<span>{{ x }}</span>{% endfor %}</dd></div>
     <div><dt>Logins</dt><dd>{{ f.failed_login_count }} failed, {{ f.successful_login_count }} successful</dd></div>
+    {% if item.alert_type == 'OFF_HOURS_SUCCESSFUL_LOGIN' and item.episode_events and item.episode_events > 1 %}<div><dt>Episode so far</dt><dd>{{ item.episode_events }} off-hours logins, last at {{ item.last_event_at|when }}</dd></div>{% endif %}
     {% if item.episode %}<div><dt>Episode so far</dt><dd>{{ item.episode.events }} failed logins, last at {{ item.last_event_at|when }}
       {% if item.episode.accounts|length > f.accounts|length %}<p class="mono">{{ item.episode.accounts|length }} accounts: {% for x in item.episode.accounts[:50] %}<span>{{ x|visible }}</span>{% endfor %}</p>{% endif %}
       {% if item.episode.source_ips|length > f.source_ips|length %}<p class="mono">{{ item.episode.source_ips|length }} sources: {% for x in item.episode.source_ips[:50] %}<span>{{ x }}</span>{% endfor %}</p>{% endif %}</dd></div>{% endif %}

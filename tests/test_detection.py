@@ -78,6 +78,14 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(sum(isinstance(r, Detection) for r in results), 1)
         self.assertEqual(sum(isinstance(r, EpisodeUpdate) for r in results), 115)
 
+    def test_off_hours_logins_are_grouped_per_account_and_source(self):
+        # Regression: a busy night opened one incident, and one AI task, per login.
+        night = 12 * 3600
+        events = [event(night + i * 1200, kind=SUCCESS) for i in range(9)]
+        self.assertEqual(kinds(events), [OFF_HOURS])
+        self.assertEqual(kinds(events + [event(night, user="bob", kind=SUCCESS),
+                                         event(night + 9 * 1200 + 3601, kind=SUCCESS)]), [OFF_HOURS] * 3)
+
     def test_separate_attacks_are_separate_incidents(self):
         found = analyse(brute(0) + brute(1000), CONFIG)
         self.assertEqual(len({d.fingerprint for d in found}), 2)

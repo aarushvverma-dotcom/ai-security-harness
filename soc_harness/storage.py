@@ -310,7 +310,7 @@ class Store:
 
     # -- investigation queue ---------------------------------------------
     def claim(self, owner: str, lease_seconds: float) -> dict | None:
-        """Atomically take the oldest due task. Each claim is one attempt."""
+        """Atomically take the most severe, then oldest, due task. One claim is one attempt."""
         now = self.clock()
         with self.connect(write=True) as db:
             row = db.execute(
@@ -319,7 +319,7 @@ class Store:
                 "auto_attempts = auto_attempts + 1, investigation_error = NULL, error_kind = NULL "
                 "WHERE id = (SELECT id FROM incidents WHERE investigation_status = 'pending' "
                 "AND (next_attempt_at IS NULL OR next_attempt_at <= ?) "
-                "ORDER BY COALESCE(next_attempt_at, ''), id LIMIT 1) RETURNING *",
+                f"ORDER BY {self.SORTS['severity']} DESC, id LIMIT 1) RETURNING *",
                 (owner, _iso(now + timedelta(seconds=lease_seconds)), _iso(now))).fetchone()
             if row is None:
                 return None

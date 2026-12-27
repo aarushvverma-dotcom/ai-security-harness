@@ -32,6 +32,7 @@ class DetectionConfig:
     business_timezone: str = "Asia/Dubai"
     business_start: time = time(7, 0)
     business_end: time = time(20, 0)
+    off_hours_episode_minutes: int = 60
     naive_timestamp_timezone: str = "UTC"
     privileged_accounts: tuple[str, ...] = ()
     max_tracked_events: int = 10_000
@@ -39,7 +40,7 @@ class DetectionConfig:
     def __post_init__(self):
         for name in ("window_minutes", "brute_force_failures", "spray_accounts",
                      "distributed_failures", "distributed_ips", "success_after_failures",
-                     "max_tracked_events"):
+                     "off_hours_episode_minutes", "max_tracked_events"):
             if getattr(self, name) < 1:
                 raise ValueError(f"detection.{name} must be at least 1")
         if self.business_start >= self.business_end:

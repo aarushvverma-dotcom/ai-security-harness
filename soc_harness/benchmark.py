@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import platform
 import random
 import statistics
@@ -24,7 +25,7 @@ from .storage import Store
 
 
 def _records(count: int) -> list[dict]:
-    rng, now = random.Random(1), datetime(2026, 1, 5, tzinfo=timezone.utc)
+    rng, now = random.Random(1), datetime(2026, 1, 5, 5, tzinfo=timezone.utc)
     return [{"timestamp": (now + timedelta(seconds=i)).isoformat(), "username": f"u{rng.randrange(400)}",
              "source_ip": f"10.0.{rng.randrange(4)}.{rng.randrange(1, 250)}",
              "event": FAILED if rng.random() < .3 else SUCCESS} for i in range(count)]
@@ -38,6 +39,7 @@ def _ms(values) -> str:
 
 def run(settings: Settings, out, model: bool = True):
     out(f"{platform.system()} {platform.release()}, {platform.processor()}, Python {platform.python_version()}")
+    logging.getLogger("harness").setLevel(logging.ERROR)
     count = 20_000
     records = _records(count)
     events = [parse_record(r) for r in records]
