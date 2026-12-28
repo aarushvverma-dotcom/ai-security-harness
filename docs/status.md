@@ -17,7 +17,6 @@ Incidents 1 to 6, 10, 11, 12 and 16 fail current verification because their evid
 ## Open decisions
 
 - Choose a license. None has been added.
-- Decide whether to make the GitHub repository public. It was uploaded as private.
 
 ## Optional features, ranked
 
