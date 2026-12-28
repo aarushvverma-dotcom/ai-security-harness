@@ -100,6 +100,5 @@ Settings are in [harness.toml](harness.toml). `main.py` is a separate, general c
 
 Next steps worth considering: Windows Event Log ingestion, a labelled evaluation set for detection quality, and comparison of local models.
 
-Built with AI coding assistance. The design decisions, limitations and test results are documented in [docs](docs/).
 
 No license has been chosen, so default copyright applies.
