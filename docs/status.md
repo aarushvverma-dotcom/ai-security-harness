@@ -1,6 +1,6 @@
 # Development status
 
-Updated 27 December 2026. Version 0.4.0, branch `feat/harness-v4`.
+Updated 28 December 2026. Version 0.4.0, branch `main`.
 
 **Current milestone:** core platform complete for portfolio demonstration.
 
@@ -18,7 +18,7 @@ Incidents 1 to 6, 10, 11, 12 and 16 fail current verification because their evid
 
 - Choose a license. None has been added.
 - Set a real Git identity; commits use a placeholder.
-- Publish or not. Nothing has been pushed.
+- Decide whether to make the GitHub repository public. It was uploaded as private.
 
 ## Optional features, ranked
 
